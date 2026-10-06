@@ -6,13 +6,30 @@
 //
 
 import SwiftUI
+import SwiftData
 
 struct DashboardView: View {
+    
+    @Query private var vehicles: [Vehicle]
+    @State private var dashboardViewModel: DashboardViewModel
+    
+    init(context: ModelContext) {
+        _dashboardViewModel = State(
+            initialValue: DashboardViewModel(context: context)
+        )
+    }
+    
     var body: some View {
         Text(/*@START_MENU_TOKEN@*/"Hello, World!"/*@END_MENU_TOKEN@*/)
     }
 }
 
 #Preview {
-    DashboardView()
+    let container = try! ModelContainer(
+        for: Vehicle.self, ServiceRecord.self,
+        configurations: ModelConfiguration(isStoredInMemoryOnly: true)
+    )
+
+    DashboardView(context: container.mainContext)
+        .modelContainer(container)
 }

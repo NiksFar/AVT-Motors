@@ -6,9 +6,11 @@
 //
 
 import SwiftUI
+import SwiftData
 
 struct ContentView: View {
     
+    @Environment(\.modelContext) private var context
     @State private var selection = 0
     
     var body: some View {
@@ -16,7 +18,7 @@ struct ContentView: View {
         TabView(selection: $selection) {
             
             Tab("Übersicht",systemImage: "chart.bar.xaxis", value: 0) {
-                DashboardView()
+                DashboardView(context: context)
             }
             
             Tab("Fahrzeuge",systemImage: "car.fill", value: 1) {
