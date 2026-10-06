@@ -1,5 +1,5 @@
 //
-//  DashboardCarCellView.swift
+//  CarCellView.swift
 //  03-AVT-Motors
 //
 //  Created by Mykyta on 05.10.26.
@@ -7,7 +7,7 @@
 
 import SwiftUI
 
-struct DashboardCarCellView: View {
+struct CarCellView: View {
     
     var vehicle: Vehicle
     
@@ -87,7 +87,7 @@ struct DashboardCarCellView: View {
 }
 
 #Preview {
-    DashboardCarCellView(
+    CarCellView(
         vehicle: Vehicle(
             carBrand: "Mercedes-Benz",
             model: "Actros",

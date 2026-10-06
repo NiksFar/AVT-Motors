@@ -1,5 +1,5 @@
 //
-//  DashboardViewModel.swift
+//  MyCarsViewModel.swift
 //  03-AVT-Motors
 //
 //  Created by Mykyta on 06.10.26.
@@ -11,7 +11,7 @@ import Observation
 import UIKit
 
 @Observable
-class DashboardViewModel {
+class MyCarsViewModel {
     
     private let context: ModelContext
     

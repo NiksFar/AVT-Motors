@@ -9,18 +9,44 @@ import SwiftUI
 import SwiftData
 
 struct DashboardView: View {
-    
+   
     @Query private var vehicles: [Vehicle]
-    @State private var dashboardViewModel: DashboardViewModel
-    
-    init(context: ModelContext) {
-        _dashboardViewModel = State(
-            initialValue: DashboardViewModel(context: context)
-        )
-    }
     
     var body: some View {
-        Text(/*@START_MENU_TOKEN@*/"Hello, World!"/*@END_MENU_TOKEN@*/)
+        NavigationStack {
+            ScrollView {
+                VStack(spacing: 10) {
+                    
+                    let  serviceAutos = vehicles.filter { vehicle in
+                        vehicle.serviceProgress > 0.5
+                    }
+                    if serviceAutos.isEmpty {
+                        VStack(spacing: 12) {
+                                Image(systemName: "wrench.and.screwdriver.fill")
+                                    .font(.system(size: 40))
+                                    .foregroundStyle(.secondary)
+
+                                Text("Kein anstehender Service")
+                                    .font(.headline)
+
+                                Text("Aktuell steht bei keinem Fahrzeug ein Service an.")
+                                    .font(.subheadline)
+                                    .foregroundStyle(.secondary)
+                                    .multilineTextAlignment(.center)
+                            }
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 60)
+                    } else {
+                        
+                        ForEach(serviceAutos) { vehicle in
+                            CarCellView(vehicle: vehicle)
+                        }
+                    }
+                }
+                
+            }
+            .navigationTitle("Serviceübersicht")
+        }
     }
 }
 
@@ -30,6 +56,6 @@ struct DashboardView: View {
         configurations: ModelConfiguration(isStoredInMemoryOnly: true)
     )
 
-    DashboardView(context: container.mainContext)
+    DashboardView()
         .modelContainer(container)
 }

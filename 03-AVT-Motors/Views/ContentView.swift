@@ -18,11 +18,11 @@ struct ContentView: View {
         TabView(selection: $selection) {
             
             Tab("Übersicht",systemImage: "chart.bar.xaxis", value: 0) {
-                DashboardView(context: context)
+                DashboardView()
             }
             
             Tab("Fahrzeuge",systemImage: "car.fill", value: 1) {
-                Text("My Autos")
+                MyCarsView()
             }
             
             Tab("Ersatzteile",systemImage: "gearshape.2.fill", value: 2) {

@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import SwiftData
 
 @main
 struct AVT_MotorsApp: App {
@@ -13,5 +14,6 @@ struct AVT_MotorsApp: App {
         WindowGroup {
             ContentView()
         }
+        .modelContainer(for: [Vehicle.self, ServiceRecord.self])
     }
 }
