@@ -12,29 +12,49 @@ import PhotosUI
 struct AddVehicleView: View {
     
     @Environment(\.dismiss) private var dismiss
+    
+    let vehicle: Vehicle?
     let viewModel: MyCarsViewModel
     
-    @State private var carBrand = ""
-    @State private var model = ""
-    @State private var year = "2026"
-    @State private var vin = ""
-    @State private var licensePlate = ""
-    @State private var currentMileage = 0
-    @State private var serviceInterval = 15000
+    @State private var carBrand: String
+    @State private var model: String
+    @State private var year: String
+    @State private var vin: String
+    @State private var licensePlate: String
+    @State private var currentMileage: Int
+    @State private var serviceInterval: Int
     @State private var selectedPhoto: PhotosPickerItem?
     @State private var photoData: Data?
+    
+    init(vehicle: Vehicle? = nil, viewModel: MyCarsViewModel) {
+        self.vehicle = vehicle
+        self.viewModel = viewModel
+        
+        _carBrand = State(initialValue: vehicle?.carBrand ?? "")
+        _model = State(initialValue: vehicle?.model ?? "")
+        _year = State(initialValue: vehicle.map { String($0.year) } ?? "2026")
+        _vin = State(initialValue: vehicle?.vin ?? "")
+        _licensePlate = State(initialValue: vehicle?.licensePlate ?? "")
+        _currentMileage = State(initialValue: vehicle?.currentMileage ?? 0)
+        _serviceInterval = State(initialValue: vehicle?.serviceInterval ?? 15000)
+        _photoData = State(initialValue: vehicle?.photoData)
+    }
     
     var body: some View {
         NavigationStack {
             Form {
+                
                 Section("Foto") {
-                    PhotosPicker(selection: $selectedPhoto, matching: .images) {
+                    PhotosPicker(
+                        selection: $selectedPhoto,
+                        matching: .images
+                    ) {
                         HStack {
                             Image(systemName: "photo")
                             Text("Foto auswählen")
                         }
                     }
-
+                    
                     if let photoData,
                        let uiImage = UIImage(data: photoData) {
                         Image(uiImage: uiImage)
@@ -42,7 +62,9 @@ struct AddVehicleView: View {
                             .scaledToFill()
                             .frame(height: 180)
                             .frame(maxWidth: .infinity)
-                            .clipShape(RoundedRectangle(cornerRadius: 12))
+                            .clipShape(
+                                RoundedRectangle(cornerRadius: 12)
+                            )
                     }
                 }
                 
@@ -78,31 +100,53 @@ struct AddVehicleView: View {
                 }
                 
                 Section {
-                    Button("Hinzufügen") {
-                        viewModel.addVehicle(carBrand: carBrand,
-                                             model: model,
-                                             year: Int(year) ?? 0,
-                                             vin: vin,
-                                             licensePlate: licensePlate,
-                                             currentMileage: currentMileage,
-                                             serviceInterval: serviceInterval,
-                                             photoData: photoData)
+                    Button(vehicle == nil ? "Hinzufügen" : "Speichern") {
+                        
+                        if let vehicle {
+                            viewModel.updateVehicle(
+                                vehicle: vehicle,
+                                carBrand: carBrand,
+                                model: model,
+                                year: Int(year) ?? 0,
+                                vin: vin,
+                                licensePlate: licensePlate,
+                                currentMileage: currentMileage,
+                                serviceInterval: serviceInterval,
+                                photoData: photoData
+                            )
+                        } else {
+                            viewModel.addVehicle(
+                                carBrand: carBrand,
+                                model: model,
+                                year: Int(year) ?? 0,
+                                vin: vin,
+                                licensePlate: licensePlate,
+                                currentMileage: currentMileage,
+                                serviceInterval: serviceInterval,
+                                photoData: photoData
+                            )
+                        }
+                        
                         dismiss()
                     }
                     .foregroundStyle(.blue)
-
+                    
                     Button("Abbrechen") {
                         dismiss()
                     }
                     .foregroundStyle(.red)
                 }
             }
-            .navigationTitle("Fahrzeug hinzufügen")
+            .navigationTitle(
+                vehicle == nil
+                ? "Fahrzeug hinzufügen"
+                : "Fahrzeug bearbeiten"
+            )
             .navigationBarTitleDisplayMode(.inline)
-            
             .onChange(of: selectedPhoto) {
                 Task {
-                    photoData = try? await selectedPhoto?.loadTransferable(type: Data.self)
+                    photoData = try? await selectedPhoto?
+                        .loadTransferable(type: Data.self)
                 }
             }
         }
@@ -111,11 +155,16 @@ struct AddVehicleView: View {
 
 #Preview {
     let container = try! ModelContainer(
-        for: Vehicle.self, ServiceRecord.self,
-        configurations: ModelConfiguration(isStoredInMemoryOnly: true)
+        for: Vehicle.self,
+        ServiceRecord.self,
+        configurations: ModelConfiguration(
+            isStoredInMemoryOnly: true
+        )
     )
-
+    
     AddVehicleView(
-        viewModel: MyCarsViewModel(context: container.mainContext)
+        viewModel: MyCarsViewModel(
+            context: container.mainContext
+        )
     )
 }
