@@ -11,8 +11,9 @@ import SwiftData
 struct VehicleDetailView: View {
     
     @Environment(\.modelContext) private var context
+    @Environment(\.dismiss) private var dismiss
     @State private var showEditView = false
-    
+    @State private var showDeleteConfirmation = false
     let vehicle: Vehicle
     
     var body: some View {
@@ -136,8 +137,16 @@ struct VehicleDetailView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem {
-                Button("Bearbeiten") {
-                    showEditView = true
+                Menu {
+                    Button("Bearbeiten") {
+                        showEditView = true
+                    }
+                    
+                    Button("Fahrzeug löschen", role: .destructive) {
+                        showDeleteConfirmation = true
+                    }
+                } label: {
+                    Image(systemName: "ellipsis.circle")
                 }
             }
         }
@@ -147,26 +156,24 @@ struct VehicleDetailView: View {
                 viewModel: MyCarsViewModel(context: context)
             )
         }
-    }
-}
+        .alert(
+            "Fahrzeug löschen?",
+            isPresented: $showDeleteConfirmation
+        ) {
+            Button("Abbrechen", role: .cancel) {
+            }
 
-struct DetailRow: View {
-    let title: String
-    let value: String
-    
-    var body: some View {
-        HStack {
-            Text(title)
-                .foregroundStyle(.secondary)
-            
-            Spacer()
-            
-            Text(value)
-                .fontWeight(.medium)
-                .multilineTextAlignment(.trailing)
+            Button("Löschen", role: .destructive) {
+                let viewModel = MyCarsViewModel(context: context)
+                viewModel.deleteVehicle(vehicle: vehicle)
+                dismiss()
+            }
+        } message: {
+            Text("Möchtest du dieses Fahrzeug wirklich löschen?")
         }
     }
 }
+
 
 #Preview {
     VehicleDetailView(
