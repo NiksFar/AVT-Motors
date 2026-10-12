@@ -5,6 +5,7 @@
 //  Created by Mykyta on 12.10.26.
 //
 
+
 import SwiftUI
 
 struct SparePartsView: View {
@@ -34,7 +35,19 @@ struct SparePartsView: View {
                                 title: "Ersatzteile suchen",
                                 subtitle: "Suche nach Artikelnummer und finde passende Produkte.",
                                 icon: "magnifyingglass",
-                                tint: .blue
+                                tint: Color(red: 0.08, green: 0.25, blue: 0.50)
+                            )
+                        }
+                        .foregroundStyle(.primary)
+                        
+                        NavigationLink {
+                            SearchOEMSparePartsView()
+                        } label: {
+                            SparePartsMenuCard(
+                                title: "OEM-Nummer suchen",
+                                subtitle: "Finde passende Ersatzteile anhand der Originalteilenummer.",
+                                icon: "barcode.viewfinder",
+                                tint: Color(red: 0.08, green: 0.25, blue: 0.50)
                             )
                         }
                         .foregroundStyle(.primary)

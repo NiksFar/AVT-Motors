@@ -5,7 +5,6 @@
 //  Created by Mykyta on 08.10.26.
 //
 
-
 import SwiftUI
 
 struct SearchSparePartsView: View {
@@ -13,6 +12,12 @@ struct SearchSparePartsView: View {
     @State private var sparePartsVM: SparePartsViewModel
     @State private var searchByArticleNo = ""
     @FocusState private var isSearchFocused: Bool
+    
+    private let accentColor = Color(
+        red: 0.08,
+        green: 0.25,
+        blue: 0.50
+    )
     
     init() {
         _sparePartsVM = State(
@@ -23,78 +28,132 @@ struct SearchSparePartsView: View {
     }
     
     var body: some View {
-        NavigationStack {
-            VStack {
-                TextField("Artikelnummer", text: $searchByArticleNo)
-                    .formTextFieldStyle()
-                    .padding()
-                    .focused($isSearchFocused)
-                    .submitLabel(.search)
-                    .onSubmit {
-                        searchParts()
-                    }
+        ScrollView {
+            VStack(alignment: .leading, spacing: 24) {
                 
+                // MARK: - Header
+                VStack(alignment: .leading, spacing: 8) {
+                    Text("Ersatzteile suchen")
+                        .font(.largeTitle.bold())
+                    
+                    Text("Finde passende Ersatzteile anhand der Artikelnummer.")
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                }
+                
+                // MARK: - Search Field
+                VStack(alignment: .leading, spacing: 12) {
+                    Text("Artikelnummer")
+                        .font(.headline)
+                    
+                    TextField("z. B. C 2029", text: $searchByArticleNo)
+                        .textFieldStyle(.roundedBorder)
+                        .textInputAutocapitalization(.characters)
+                        .autocorrectionDisabled()
+                        .focused($isSearchFocused)
+                        .submitLabel(.search)
+                        .onSubmit {
+                            searchParts()
+                        }
+                }
+                
+                // MARK: - Search Button
                 Button {
                     searchParts()
                 } label: {
-                    Text("Suchen")
+                    HStack(spacing: 10) {
+                        if sparePartsVM.isLoading {
+                            ProgressView()
+                                .tint(.white)
+                        } else {
+                            Image(systemName: "magnifyingglass")
+                        }
+                        
+                        Text(
+                            sparePartsVM.isLoading
+                            ? "Suche läuft..."
+                            : "Suchen"
+                        )
+                    }
+                    .font(.headline)
+                    .frame(maxWidth: .infinity)
+                    .padding()
+                    .foregroundStyle(.white)
+                    .background(accentColor)
+                    .clipShape(RoundedRectangle(cornerRadius: 14))
                 }
-                .buttonStyle(.borderedProminent)
                 .disabled(
                     searchByArticleNo
                         .trimmingCharacters(in: .whitespacesAndNewlines)
                         .isEmpty || sparePartsVM.isLoading
                 )
                 
+                // MARK: - Search Results
                 if sparePartsVM.isLoading {
                     ProgressView("Suche läuft...")
-                        .padding()
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 24)
+                    
                 } else if let errorMessage = sparePartsVM.errorMessage {
                     ContentUnavailableView(
                         "Fehler",
                         systemImage: "exclamationmark.triangle",
                         description: Text(errorMessage)
                     )
+                    .padding(.top, 8)
+                    
                 } else if sparePartsVM.hasSearched &&
                             sparePartsVM.articles.isEmpty {
                     ContentUnavailableView(
                         "Keine Ersatzteile gefunden",
                         systemImage: "magnifyingglass",
-                        description: Text("Versuche eine andere Artikelnummer.")
+                        description: Text(
+                            "Versuche eine andere Artikelnummer."
+                        )
                     )
-                } else {
-                    List {
-                        
-                        ForEach(sparePartsVM.articles) { article in
-                            NavigationLink {
-                                SparePartDetailView(article: article)
-                            } label: {
-                                SparePartsCellView(article: article)
-                            }
-                            .listRowSeparator(.hidden)
-                            .listRowBackground(Color.clear)
-                        }
-                        
-                    }
+                    .padding(.top, 8)
                     
-                    .listStyle(.plain)
+                } else if !sparePartsVM.articles.isEmpty {
+                    VStack(alignment: .leading, spacing: 12) {
+                        Text("Suchergebnisse")
+                            .font(.title3.bold())
+                        
+                        LazyVStack(spacing: 12) {
+                            ForEach(sparePartsVM.articles) { article in
+                                NavigationLink {
+                                    SparePartDetailView(article: article)
+                                } label: {
+                                    SparePartsCellView(article: article)
+                                        .foregroundStyle(.primary)
+                                }
+                                .buttonStyle(.plain)
+                            }
+                        }
+                    }
                 }
             }
-            .navigationTitle("Ersatzteile")
-            .navigationBarTitleDisplayMode(.inline)
+            .padding()
         }
+        .background(Color(.systemGroupedBackground))
+        .navigationTitle("Ersatzteile")
+        .navigationBarTitleDisplayMode(.inline)
     }
     
-    func searchParts() {
+    // MARK: - Search
+    private func searchParts() {
         isSearchFocused = false
+        
         Task {
-            await sparePartsVM.searchSpareParts(articleNo: searchByArticleNo)
+            await sparePartsVM.searchSpareParts(
+                articleNo: searchByArticleNo
+            )
         }
     }
-    
 }
 
 #Preview {
-    SearchSparePartsView()
+    NavigationStack {
+        SearchSparePartsView()
+    }
 }
 
