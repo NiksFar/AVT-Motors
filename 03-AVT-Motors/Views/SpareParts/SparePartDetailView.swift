@@ -6,15 +6,21 @@
 //
 
 import SwiftUI
+import SwiftData
 
 struct SparePartDetailView: View {
-
-    let article: Article
-
+    
+    let article: any SparePartDisplayable
+    @Environment(\.modelContext) private var modelContext
+    @Query private var favorites: [FavoriteSparePart]
+    private var isFavorite: Bool {
+        favorites.contains { $0.articleId == article.articleId }
+    }
+    
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 24) {
-
+                
                 // MARK: - Product Image
                 AsyncImage(url: URL(string: article.s3image ?? "")) { phase in
                     switch phase {
@@ -22,19 +28,19 @@ struct SparePartDetailView: View {
                         image
                             .resizable()
                             .scaledToFit()
-
+                        
                     case .empty:
                         ProgressView()
                             .frame(maxWidth: .infinity)
                             .frame(height: 240)
-
+                        
                     case .failure:
                         Image(systemName: "photo")
                             .font(.system(size: 60))
                             .foregroundStyle(.secondary)
                             .frame(maxWidth: .infinity)
                             .frame(height: 240)
-
+                        
                     @unknown default:
                         EmptyView()
                     }
@@ -43,47 +49,72 @@ struct SparePartDetailView: View {
                 .frame(height: 260)
                 .background(Color(.secondarySystemBackground))
                 .clipShape(RoundedRectangle(cornerRadius: 20))
-
+                
                 // MARK: - Product Information
                 VStack(alignment: .leading, spacing: 8) {
                     Text(article.articleProductName)
                         .font(.largeTitle.bold())
-
+                    
                     Text("Artikelnummer: \(article.articleNo)")
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
                 }
-
+                
                 // MARK: - Manufacturer
                 VStack(alignment: .leading, spacing: 16) {
                     Text("Produktinformationen")
                         .font(.title3.bold())
-
+                    
                     detailRow(
                         title: "Hersteller",
                         value: article.supplierName,
                         icon: "building.2"
                     )
-
+                    
                     Divider()
-
+                    
                     detailRow(
                         title: "Artikel-ID",
                         value: "\(article.articleId)",
                         icon: "barcode"
                     )
-
+                    
                 }
                 .padding(16)
                 .background(Color(.secondarySystemBackground))
                 .clipShape(RoundedRectangle(cornerRadius: 20))
             }
             .padding()
+            
         }
         .navigationTitle("Ersatzteil-Details")
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Button {
+                    toggleFavorite()
+                } label: {
+                    Image(systemName: isFavorite ? "heart.fill" : "heart")
+                }
+            }
+        }
     }
-
+    
+    private func toggleFavorite() {
+        if let favorite = favorites.first(where: { $0.articleId == article.articleId }) {
+            modelContext.delete(favorite)
+        } else {
+            let favorite = FavoriteSparePart(article: article)
+            modelContext.insert(favorite)
+        }
+        do {
+            try modelContext.save()
+        } catch {
+            print(error.localizedDescription)
+            
+        }
+    }
+    
     // MARK: - Detail Row
     private func detailRow(
         title: String,
@@ -95,16 +126,16 @@ struct SparePartDetailView: View {
                 .font(.title3)
                 .foregroundStyle(.secondary)
                 .frame(width: 28)
-
+            
             VStack(alignment: .leading, spacing: 4) {
                 Text(title)
                     .font(.caption)
                     .foregroundStyle(.secondary)
-
+                
                 Text(value)
                     .font(.body.weight(.medium))
             }
-
+            
             Spacer()
         }
     }

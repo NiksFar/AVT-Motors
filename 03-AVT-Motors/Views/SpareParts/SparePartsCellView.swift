@@ -8,8 +8,8 @@
 import SwiftUI
 
 struct SparePartsCellView: View {
-
-    let article: Article
+    
+    let article: any SparePartDisplayable
 
     var body: some View {
         HStack(spacing: 16) {

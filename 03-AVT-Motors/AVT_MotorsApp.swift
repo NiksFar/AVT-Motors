@@ -14,6 +14,9 @@ struct AVT_MotorsApp: App {
         WindowGroup {
             ContentView()
         }
-        .modelContainer(for: [Vehicle.self, ServiceRecord.self])
+        .modelContainer(for: [Vehicle.self,
+                              ServiceRecord.self,
+                              FavoriteSparePart.self
+                             ])
     }
 }

@@ -2,99 +2,79 @@
 //  SparePartsView.swift
 //  03-AVT-Motors
 //
-//  Created by Mykyta on 08.10.26.
+//  Created by Mykyta on 12.10.26.
 //
-
 
 import SwiftUI
 
 struct SparePartsView: View {
     
-    @State private var sparePartsVM: SparePartsViewModel
-    @State private var searchByArticleNo = ""
-    @FocusState private var isSearchFocused: Bool
-    
-    init() {
-        _sparePartsVM = State(
-            initialValue: SparePartsViewModel(
-                repository: SparePartsMockRepository()
-            )
-        )
-    }
-    
     var body: some View {
         NavigationStack {
-            VStack {
-                TextField("Artikelnummer", text: $searchByArticleNo)
-                    .formTextFieldStyle()
-                    .padding()
-                    .focused($isSearchFocused)
-                    .submitLabel(.search)
-                    .onSubmit {
-                        searchParts()
-                    }
-                
-                Button {
-                    searchParts()
-                } label: {
-                    Text("Suchen")
-                }
-                .buttonStyle(.borderedProminent)
-                .disabled(
-                    searchByArticleNo
-                        .trimmingCharacters(in: .whitespacesAndNewlines)
-                        .isEmpty || sparePartsVM.isLoading
-                )
-                
-                if sparePartsVM.isLoading {
-                    ProgressView("Suche läuft...")
-                        .padding()
-                } else if let errorMessage = sparePartsVM.errorMessage {
-                    ContentUnavailableView(
-                        "Fehler",
-                        systemImage: "exclamationmark.triangle",
-                        description: Text(errorMessage)
-                    )
-                } else if sparePartsVM.hasSearched &&
-                            sparePartsVM.articles.isEmpty {
-                    ContentUnavailableView(
-                        "Keine Ersatzteile gefunden",
-                        systemImage: "magnifyingglass",
-                        description: Text("Versuche eine andere Artikelnummer.")
-                    )
-                } else {
-                    List {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 24) {
+                    
+                    // MARK: - Header
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text("Ersatzteile")
+                            .font(.largeTitle.bold())
                         
-                        ForEach(sparePartsVM.articles) { article in
-                            NavigationLink {
-                                SparePartDetailView(article: article)
-                            } label: {
-                                SparePartsCellView(article: article)
-                            }
-                            .listRowSeparator(.hidden)
-                            .listRowBackground(Color.clear)
-                        }
-                        
+                        Text("Finde und verwalte die passenden Ersatzteile für deine Fahrzeuge.")
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
                     }
                     
-                    .listStyle(.plain)
+                    // MARK: - Navigation Cards
+                    VStack(spacing: 16) {
+                        
+                        NavigationLink {
+                            SearchSparePartsView()
+                        } label: {
+                            SparePartsMenuCard(
+                                title: "Ersatzteile suchen",
+                                subtitle: "Suche nach Artikelnummer und finde passende Produkte.",
+                                icon: "magnifyingglass",
+                                tint: .blue
+                            )
+                        }
+                        .foregroundStyle(.primary)
+                        
+                        NavigationLink {
+                            FavoriteSparePartsView()
+                        } label: {
+                            SparePartsMenuCard(
+                                title: "Favoriten",
+                                subtitle: "Deine gespeicherten Ersatzteile auf einen Blick.",
+                                icon: "bookmark",
+                                tint: .red
+                            )
+                        }
+                        .foregroundStyle(.primary)
+                    }
+                    
+                    // MARK: - Footer
+                    HStack(spacing: 10) {
+                        Image(systemName: "info.circle")
+                            .font(.title3)
+                            .foregroundStyle(.secondary)
+                        
+                        Text("Speichere wichtige Ersatzteile in deinen Favoriten, um sie später schnell wiederzufinden.")
+                            .font(.footnote)
+                            .foregroundStyle(.secondary)
+                    }
+                    .padding(16)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(Color(.secondarySystemGroupedBackground))
+                    .clipShape(RoundedRectangle(cornerRadius: 16))
                 }
+                .padding()
             }
-            .navigationTitle("Ersatzteile")
+            .background(Color(.systemGroupedBackground))
             .navigationBarTitleDisplayMode(.inline)
         }
     }
-    
-    func searchParts() {
-        isSearchFocused = false
-        Task {
-            await sparePartsVM.searchSpareParts(articleNo: searchByArticleNo)
-        }
-    }
-    
 }
 
 #Preview {
     SparePartsView()
 }
-

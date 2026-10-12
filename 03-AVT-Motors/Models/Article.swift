@@ -15,7 +15,7 @@ struct ArticleResponse: Codable {
     
 }
 
-struct Article: Codable, Identifiable {
+struct Article: Codable, Identifiable, SparePartDisplayable {
     var id: Int { articleId }
     var articleId: Int
     var articleNo: String
