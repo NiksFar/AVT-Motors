@@ -26,7 +26,7 @@ struct ContentView: View {
             }
             
             Tab("Ersatzteile",systemImage: "gearshape.2.fill", value: 2) {
-                Text("Spare Parts")
+                SparePartsView()
             }
             
             Tab("Service",systemImage: "wrench.and.screwdriver.fill", value: 3) {
