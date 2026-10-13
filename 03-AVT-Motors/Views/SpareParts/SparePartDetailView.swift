@@ -22,33 +22,48 @@ struct SparePartDetailView: View {
             VStack(alignment: .leading, spacing: 24) {
                 
                 // MARK: - Product Image
-                AsyncImage(url: URL(string: article.s3image ?? "")) { phase in
-                    switch phase {
-                    case .success(let image):
-                        image
-                            .resizable()
-                            .scaledToFit()
-                        
-                    case .empty:
-                        ProgressView()
-                            .frame(maxWidth: .infinity)
-                            .frame(height: 240)
-                        
-                    case .failure:
-                        Image(systemName: "photo")
-                            .font(.system(size: 60))
-                            .foregroundStyle(.secondary)
-                            .frame(maxWidth: .infinity)
-                            .frame(height: 240)
-                        
-                    @unknown default:
-                        EmptyView()
+                if let imageURL = article.s3image.flatMap(URL.init(string:)) {
+                    AsyncImage(url: imageURL) { phase in
+                        switch phase {
+                        case .success(let image):
+                            image
+                                .resizable()
+                                .scaledToFit()
+                            
+                        case .empty:
+                            ProgressView()
+                                .frame(maxWidth: .infinity)
+                                .frame(height: 240)
+                            
+                        case .failure:
+                            Image(systemName: "photo")
+                                .font(.system(size: 60))
+                                .foregroundStyle(.secondary)
+                                .frame(maxWidth: .infinity)
+                                .frame(height: 260)
+                            
+                        @unknown default:
+                            Image(systemName: "photo")
+                                .font(.system(size: 60))
+                                .foregroundStyle(.secondary)
+                                .frame(maxWidth: .infinity)
+                                .frame(height: 260)
+                        }
                     }
+                    .frame(maxWidth: .infinity)
+                    .frame(height: 260)
+                    .background(Color(.secondarySystemBackground))
+                    .clipShape(RoundedRectangle(cornerRadius: 20))
+                } else {
+                    Image(systemName: "photo")
+                        .font(.system(size: 60))
+                        .foregroundStyle(.secondary)
+                        .frame(maxWidth: .infinity)
+                        .frame(height: 260)
+                        .background(Color(.secondarySystemBackground))
+                        .clipShape(RoundedRectangle(cornerRadius: 20))
                 }
-                .frame(maxWidth: .infinity)
-                .frame(height: 260)
-                .background(Color(.secondarySystemBackground))
-                .clipShape(RoundedRectangle(cornerRadius: 20))
+                
                 
                 // MARK: - Product Information
                 VStack(alignment: .leading, spacing: 8) {
