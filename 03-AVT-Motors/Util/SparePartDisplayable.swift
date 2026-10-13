@@ -14,5 +14,7 @@ protocol SparePartDisplayable {
     var articleProductName: String { get }
     var supplierName: String { get }
     var s3image: String? { get }
-    
+    var manufacturerName: String? { get }
 }
+
+

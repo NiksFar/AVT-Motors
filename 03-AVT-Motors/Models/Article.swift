@@ -26,3 +26,9 @@ struct Article: Codable, Identifiable, SparePartDisplayable {
     var articleMediaFileName: String?
     var s3image: String?
 }
+
+extension Article {
+    var manufacturerName: String? {
+        nil
+    }
+}

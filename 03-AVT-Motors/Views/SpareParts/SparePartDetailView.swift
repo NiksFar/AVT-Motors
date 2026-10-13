@@ -65,8 +65,18 @@ struct SparePartDetailView: View {
                     Text("Produktinformationen")
                         .font(.title3.bold())
                     
+                    if let manufacturerName = article.manufacturerName,
+                       !manufacturerName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                        detailRow(
+                            title: "Originalhersteller",
+                            value: manufacturerName,
+                            icon: "checkmark.seal"
+                        )
+                        Divider()
+                    }
+                    
                     detailRow(
-                        title: "Hersteller",
+                        title: "Lieferant",
                         value: article.supplierName,
                         icon: "building.2"
                     )
@@ -137,8 +147,10 @@ struct SparePartDetailView: View {
             }
             
             Spacer()
+                
         }
     }
+    
 }
 
 #Preview {

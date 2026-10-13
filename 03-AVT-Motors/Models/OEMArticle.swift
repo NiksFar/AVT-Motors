@@ -15,10 +15,11 @@ struct OEMArticle: Codable, Identifiable, SparePartDisplayable {
     let articleNo: String
     let articleProductName: String
     let manufacturerId: Int
-    let manufacturerName: String
+    let manufacturerName: String?
     let supplierId: Int
     let supplierName: String
     let articleMediaType: String?
     let articleMediaFileName: String?
     let s3image: String?
+    
 }

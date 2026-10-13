@@ -18,6 +18,7 @@ class FavoriteSparePart: SparePartDisplayable {
     var articleProductName: String
     var supplierName: String
     var s3image: String?
+    var manufacturerName: String?
 
     init(article: any SparePartDisplayable) {
         self.articleId = article.articleId
@@ -25,5 +26,6 @@ class FavoriteSparePart: SparePartDisplayable {
         self.articleProductName = article.articleProductName
         self.supplierName = article.supplierName
         self.s3image = article.s3image
+        self.manufacturerName = article.manufacturerName
     }
 }
