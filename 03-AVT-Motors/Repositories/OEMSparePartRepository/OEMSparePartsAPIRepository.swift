@@ -47,9 +47,12 @@ struct OEMSparePartsAPIRepository: OEMSparePartsRepository {
         }
 
         do {
-            return try JSONDecoder().decode([OEMArticle].self, from: data)
+            let articles = try JSONDecoder().decode(OEMSparePartsResponse.self, from: data)
+            return articles.articles
         } catch {
+            
             throw HTTPError.decodingFailed
+            
         }
     }
 }

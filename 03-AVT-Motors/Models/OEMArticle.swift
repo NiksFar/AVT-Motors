@@ -7,6 +7,14 @@
 
 import Foundation
 
+struct OEMSparePartsResponse: Codable {
+    var countArticles: Int
+    var page: Int
+    var perPage: Int
+    var totalPages: Int
+    var articles: [OEMArticle]
+}
+
 struct OEMArticle: Codable, Identifiable, SparePartDisplayable {
     var id: Int { articleId }
 
