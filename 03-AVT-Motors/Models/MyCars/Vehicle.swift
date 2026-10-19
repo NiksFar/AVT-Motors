@@ -23,8 +23,6 @@ final class Vehicle {
     @Relationship(deleteRule: .cascade, inverse: \ServiceRecord.vehicle)
     var serviceRecords: [ServiceRecord]
     
-    
-    
     var lastServiceMileage: Int {
         serviceRecords
             .map { $0.scheduledMileage }

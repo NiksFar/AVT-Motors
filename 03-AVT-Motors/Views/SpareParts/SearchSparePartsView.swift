@@ -22,7 +22,7 @@ struct SearchSparePartsView: View {
     init() {
         _sparePartsVM = State(
             initialValue: SparePartsViewModel(
-                repository: SparePartsAPIRepository()
+                repository: SparePartsMockRepository()
             )
         )
     }

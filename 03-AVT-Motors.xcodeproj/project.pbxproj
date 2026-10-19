@@ -6,6 +6,12 @@
 	objectVersion = 110;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		1A0CF8D03086A3EE00C6F4AA /* FirebaseAuth in Frameworks */ = {isa = PBXBuildFile; productRef = 1A0CF8CF3086A3EE00C6F4AA /* FirebaseAuth */; };
+		1A0CF8D23086A3EE00C6F4AA /* FirebaseCore in Frameworks */ = {isa = PBXBuildFile; productRef = 1A0CF8D13086A3EE00C6F4AA /* FirebaseCore */; };
+		1A0CF8D43086A3EE00C6F4AA /* FirebaseFirestore in Frameworks */ = {isa = PBXBuildFile; productRef = 1A0CF8D33086A3EE00C6F4AA /* FirebaseFirestore */; };
+/* End PBXBuildFile section */
+
 /* Begin PBXFileReference section */
 		1AA6E0FF306EB3DC00763775 /* 03-AVT-Motors.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "03-AVT-Motors.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
@@ -22,6 +28,9 @@
 		1AA6E0FC306EB3DC00763775 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			files = (
+				1A0CF8D23086A3EE00C6F4AA /* FirebaseCore in Frameworks */,
+				1A0CF8D03086A3EE00C6F4AA /* FirebaseAuth in Frameworks */,
+				1A0CF8D43086A3EE00C6F4AA /* FirebaseFirestore in Frameworks */,
 			);
 		};
 /* End PBXFrameworksBuildPhase section */
@@ -60,6 +69,11 @@
 				1AA6E101306EB3DC00763775 /* 03-AVT-Motors */,
 			);
 			name = "03-AVT-Motors";
+			packageProductDependencies = (
+				1A0CF8CF3086A3EE00C6F4AA /* FirebaseAuth */,
+				1A0CF8D13086A3EE00C6F4AA /* FirebaseCore */,
+				1A0CF8D33086A3EE00C6F4AA /* FirebaseFirestore */,
+			);
 			productName = "03-AVT-Motors";
 			productReference = 1AA6E0FF306EB3DC00763775 /* 03-AVT-Motors.app */;
 			productType = "com.apple.product-type.application";
@@ -88,6 +102,9 @@
 			);
 			mainGroup = 1AA6E0F6306EB3DC00763775;
 			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				1A0CF8CE3086A3EE00C6F4AA /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */,
+			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 1AA6E100306EB3DC00763775 /* Products */;
 			projectDirPath = "";
@@ -328,6 +345,35 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		1A0CF8CE3086A3EE00C6F4AA /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/firebase/firebase-ios-sdk";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 13.0.1;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		1A0CF8CF3086A3EE00C6F4AA /* FirebaseAuth */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 1A0CF8CE3086A3EE00C6F4AA /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseAuth;
+		};
+		1A0CF8D13086A3EE00C6F4AA /* FirebaseCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 1A0CF8CE3086A3EE00C6F4AA /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseCore;
+		};
+		1A0CF8D33086A3EE00C6F4AA /* FirebaseFirestore */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 1A0CF8CE3086A3EE00C6F4AA /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseFirestore;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = 1AA6E0F7306EB3DC00763775 /* Project object */;
 	validationLevel = 1;

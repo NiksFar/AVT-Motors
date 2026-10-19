@@ -7,9 +7,16 @@
 
 import SwiftUI
 import SwiftData
+import FirebaseCore
 
 @main
 struct AVT_MotorsApp: App {
+    
+    init() {
+        FirebaseConfiguration.shared.setLoggerLevel(.min)
+        FirebaseApp.configure()
+    }
+    
     var body: some Scene {
         WindowGroup {
             ContentView()
