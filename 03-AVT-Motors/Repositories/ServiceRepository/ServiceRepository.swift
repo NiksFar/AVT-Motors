@@ -6,10 +6,11 @@
 //
 
 import Foundation
+import FirebaseFirestore
 
 protocol ServiceRepository {
     
-    func fetchAvailableSlots() async throws -> [ServiceSlot]
+    func observeAvailableSlots(onChange: @escaping (Result<[ServiceSlot], Error>) -> Void) -> ListenerRegistration
     
     func createSlot(_ slot: ServiceSlot) async throws
 
