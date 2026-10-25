@@ -11,6 +11,7 @@ import SwiftData
 struct ContentView: View {
     
     @Environment(\.modelContext) private var context
+    @State private var authViewModel = AuthViewModel()
     @State private var selection = 0
     
     var body: some View {
@@ -29,16 +30,16 @@ struct ContentView: View {
                 SparePartsView()
             }
             
-            Tab("Service",systemImage: "wrench.and.screwdriver.fill", value: 3) {
-                Text("Service")
+            Tab("Service", systemImage: "wrench.and.screwdriver.fill", value: 3) {
+                if authViewModel.isAuthenticated {
+                    Text("Service")
+                } else {
+                    LoginView(authViewModel: authViewModel)
+                }
             }
             
-            Tab("Kontakt",systemImage: "phone.fill", value: 4) {
-                Text("Contacts")
-            }
-            
-            Tab("Einstellungen",systemImage: "gearshape.fill", value: 5) {
-                Text("Settings")
+            Tab("Einstellungen",systemImage: "gearshape.fill", value: 4) {
+                SettingsView(authViewModel: authViewModel)
             }
             
         }
