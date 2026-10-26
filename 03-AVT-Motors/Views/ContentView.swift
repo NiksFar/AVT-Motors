@@ -32,7 +32,7 @@ struct ContentView: View {
             
             Tab("Service", systemImage: "wrench.and.screwdriver.fill", value: 3) {
                 if authViewModel.isAuthenticated {
-                    Text("Service")
+                    ServiceView()
                 } else {
                     LoginView(authViewModel: authViewModel)
                 }
