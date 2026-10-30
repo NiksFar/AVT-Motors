@@ -12,9 +12,11 @@ import FirebaseFirestore
 @Observable
 class ServiceViewModel {
     
-    private var listener: ListenerRegistration?
+    private var slotsListener: ListenerRegistration?
+    private var bookingsListener: ListenerRegistration?
     
     var slots: [ServiceSlot] = []
+    var bookings: [ServiceBooking] = []
     
     private let repository: ServiceRepository
     
@@ -23,8 +25,8 @@ class ServiceViewModel {
     }
     
     func observeSlots() {
-        listener?.remove()
-        listener = repository.observeAvailableSlots { result in
+        slotsListener?.remove()
+        slotsListener = repository.observeAvailableSlots { result in
             switch result {
             case .success(let slots):
                 Task { @MainActor in
@@ -37,8 +39,8 @@ class ServiceViewModel {
     }
     
     func stopObservingSlots() {
-        listener?.remove()
-        listener = nil
+        slotsListener?.remove()
+        slotsListener = nil
     }
     
     func createSlot(startTime: Date) async {
@@ -54,12 +56,42 @@ class ServiceViewModel {
         }
     }
     
+    func bookSlot(_ booking: ServiceBooking) async throws {
+        try await repository.bookSlot(booking)
+    }
+    
     func deleteSlot(id: String) async {
         do {
             try await repository.deleteSlot(id: id)
         } catch {
             print("Fehler beim Löschen des Slots: \(error.localizedDescription)")
         }
+    }
+    
+    func observeBookings() {
+        bookingsListener?.remove()
+
+        guard let userId = FirebaseManager.shared.userId else {
+            bookings = []
+            return
+        }
+
+        bookingsListener = repository.observeUserBookings(userId: userId) { result in
+            switch result {
+            case .success(let bookings):
+                Task { @MainActor in
+                    self.bookings = bookings
+                }
+
+            case .failure(let error):
+                print("Fehler beim Laden der Buchungen: \(error.localizedDescription)")
+            }
+        }
+    }
+    
+    func stopObservingBookings() {
+        bookingsListener?.remove()
+        bookingsListener = nil
     }
     
 }

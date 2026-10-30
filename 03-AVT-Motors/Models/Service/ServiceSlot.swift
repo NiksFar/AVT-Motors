@@ -14,7 +14,7 @@ struct ServiceSlot: Identifiable, Codable {
     var endTime: Date
     var isAvailable: Bool
     var createdAt: Date
-    
+    var bookingId: String? = nil
     static let durationMins: Int = 90
     
 }

@@ -16,4 +16,9 @@ protocol ServiceRepository {
 
     func deleteSlot(id: String) async throws
     
+    func bookSlot(_ booking: ServiceBooking) async throws
+    
+    func observeUserBookings(userId: String, onChange: @escaping (Result<[ServiceBooking], Error>) -> Void
+    ) -> ListenerRegistration
+    
 }
