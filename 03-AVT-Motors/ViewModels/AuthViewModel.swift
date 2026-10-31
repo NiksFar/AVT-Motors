@@ -17,6 +17,7 @@ class AuthViewModel {
     var email: String = ""
     var password: String = ""
     var isAuthenticated: Bool = false
+    var accountEmail: String = ""
     var errorMessage: String? = nil
 
     private var authListener: NSObjectProtocol?
@@ -29,6 +30,7 @@ class AuthViewModel {
 
                 Task { @MainActor [weak self] in
                     self?.isAuthenticated = isLoggedIn
+                    self?.accountEmail = user?.email ?? ""
                 }
             }
     }
@@ -71,6 +73,7 @@ class AuthViewModel {
             isAuthenticated = false
             email = ""
             password = ""
+            accountEmail = ""
         } catch {
             errorMessage = error.localizedDescription
             print("Fehler beim Abmelden: \(error.localizedDescription)")
