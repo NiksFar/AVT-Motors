@@ -12,13 +12,11 @@ protocol ServiceRepository {
     
     func observeAvailableSlots(onChange: @escaping (Result<[ServiceSlot], Error>) -> Void) -> ListenerRegistration
     
-    func createSlot(_ slot: ServiceSlot) async throws
-
-    func deleteSlot(id: String) async throws
-    
     func bookSlot(_ booking: ServiceBooking) async throws
     
     func observeUserBookings(userId: String, onChange: @escaping (Result<[ServiceBooking], Error>) -> Void
     ) -> ListenerRegistration
+    
+    func cancelBooking(_ booking: ServiceBooking) async throws
     
 }

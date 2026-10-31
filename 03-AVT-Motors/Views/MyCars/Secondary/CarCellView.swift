@@ -5,92 +5,158 @@
 //  Created by Mykyta on 05.10.26.
 //
 
+
 import SwiftUI
 
 struct CarCellView: View {
-    
-    var vehicle: Vehicle
-    
+
+    let vehicle: Vehicle
+    let booking: ServiceBooking?
+
+    private let accentColor = AVTTheme.accentColor
+
+    init(vehicle: Vehicle, booking: ServiceBooking? = nil) {
+        self.vehicle = vehicle
+        self.booking = booking
+    }
+
     var body: some View {
-        
         NavigationLink {
-                    VehicleDetailView(vehicle: vehicle)
+            VehicleDetailView(vehicle: vehicle)
         } label: {
-            
-            HStack(alignment: .center, spacing: 12) {
-                
-                if let photoData = vehicle.photoData,
-                   let uiImage = UIImage(data: photoData) {
-                    Image(uiImage: uiImage)
-                        .resizable()
-                        .scaledToFill()
-                        .frame(width: 62, height: 62)
-                        .clipShape(Circle())
-                } else {
-                    Image(systemName: "car.fill")
-                        .font(.title2)
-                        .foregroundStyle(.black)
-                        .frame(width: 62, height: 62)
-                        .background(.yellow)
-                        .clipShape(Circle())
-                }
-                
-                VStack(alignment: .leading, spacing: 8) {
-                    
-                    VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: 16) {
+
+                // MARK: - Vehicle Header
+
+                HStack(spacing: 14) {
+
+                    vehicleImage
+
+                    VStack(alignment: .leading, spacing: 5) {
+
                         Text("\(vehicle.carBrand) \(vehicle.model)")
                             .font(.headline)
-                        
-                        Text(String(vehicle.year))
-                            .font(.subheadline)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(.white)
+                            .multilineTextAlignment(.leading)
+
+                        Text("\(String(vehicle.year)) · \(vehicle.licensePlate)")
+                            .font(.caption)
+                            .foregroundStyle(.white.opacity(0.6))
                     }
-                    
-                    HStack {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text("Aktueller Kilometerstand")
-                                .font(.caption)
-                                .foregroundStyle(.secondary)
-                            
-                            Text("\(vehicle.currentMileage) km")
-                                .font(.subheadline)
-                        }
-                        
-                        Spacer()
-                        
-                        VStack(alignment: .trailing, spacing: 2) {
-                            Text("Nächster Service")
-                                .font(.caption)
-                                .foregroundStyle(.secondary)
-                            
-                            Text("\(vehicle.nextServiceMileage) km")
-                                .font(.subheadline)
-                        }
+
+                    Spacer(minLength: 4)
+
+                    Image(systemName: "chevron.right")
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(accentColor)
+                }
+
+                Divider()
+                    .overlay(.white.opacity(0.12))
+
+                // MARK: - Mileage
+
+                HStack(alignment: .top, spacing: 16) {
+
+                    VStack(alignment: .leading, spacing: 5) {
+
+                        Text("Aktueller Kilometerstand")
+                            .font(.caption)
+                            .foregroundStyle(.white.opacity(0.6))
+
+                        Text("\(vehicle.currentMileage.formatted()) km")
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(.white)
                     }
-                    
-                    ProgressView(value: vehicle.serviceProgress)
-                        .progressViewStyle(ServiceProgressViewStyle())
-                    
-                    HStack {
+                    .frame(maxWidth: .infinity, alignment: .leading)
+
+                    VStack(alignment: .trailing, spacing: 5) {
+
+                        Text("Nächste Wartung")
+                            .font(.caption)
+                            .foregroundStyle(.white.opacity(0.6))
+
+                        Text("\(vehicle.nextServiceMileage.formatted()) km")
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(.white)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .trailing)
+                }
+
+                // MARK: - Service Progress
+
+                VStack(spacing: 10) {
+
+                    HStack(spacing: 8) {
+
                         Text(vehicle.serviceStatus.rawValue)
-                            .font(.subheadline)
-                            .fontWeight(.regular)
-                        
-                        Spacer()
-                        
-                        Text("\(vehicle.remainingMileage) km verbleibend")
-                            .font(.subheadline)
-                            .fontWeight(.regular)
+                            .font(.subheadline.weight(.medium))
+
+                        Spacer(minLength: 4)
+
+                        Text(
+                            vehicle.remainingMileage < 0
+                            ? "\(abs(vehicle.remainingMileage).formatted()) km überfällig"
+                            : "\(vehicle.remainingMileage.formatted()) km verbleibend"
+                        )
+                        .font(.caption)
+                        .foregroundStyle(.white.opacity(0.8))
                     }
+
+                    ProgressView(
+                        value: min(max(vehicle.serviceProgress, 0), 1)
+                    )
+                    .progressViewStyle(ServiceProgressViewStyle())
+                }
+                .foregroundStyle(.white)
+
+                // MARK: - Upcoming Booking
+
+                if let booking,
+                   let startTime = booking.startTime,
+                   startTime > Date(),
+                   booking.status == .pending ||
+                   booking.status == .confirmed {
+
+                    Divider()
+                        .overlay(.white.opacity(0.12))
+
+                    BookingSummaryView(
+                        booking: booking,
+                        startTime: startTime
+                    )
                 }
             }
-            .padding(5)
-            .background(.background.secondary)
-            .clipShape(RoundedRectangle(cornerRadius: 16))
-            .padding(10)
-            
+            .padding(16)
+            .avtCardStyle()
         }
         .buttonStyle(.plain)
+    }
+
+    // MARK: - Vehicle Image
+
+    private var vehicleImage: some View {
+        Group {
+            if let photoData = vehicle.photoData,
+               let uiImage = UIImage(data: photoData) {
+
+                Image(uiImage: uiImage)
+                    .resizable()
+                    .scaledToFill()
+                    .frame(width: 68, height: 68)
+                    .clipped()
+
+            } else {
+
+                Image(systemName: "truck.box.fill")
+                    .font(.system(size: 27))
+                    .foregroundStyle(accentColor)
+                    .frame(width: 68, height: 68)
+                    .background(accentColor.opacity(0.12))
+            }
+        }
+        .frame(width: 68, height: 68)
+        .clipShape(RoundedRectangle(cornerRadius: 14))
     }
 }
 
@@ -106,4 +172,7 @@ struct CarCellView: View {
             serviceInterval: 15000
         )
     )
+    .padding()
+    .avtBackground()
 }
+

@@ -64,13 +64,9 @@ class MyCarsViewModel {
         }
     }
     
-    func deleteVehicle(vehicle: Vehicle) {
+    func deleteVehicle(vehicle: Vehicle) throws {
         context.delete(vehicle)
-        do {
-            try context.save()
-        } catch {
-            print(error.localizedDescription)
-        }
+        try context.save()
     }
     
 }

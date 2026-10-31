@@ -26,17 +26,8 @@ struct BookingView: View {
     
     let serviceViewModel: ServiceViewModel
     
-    private let accentColor = Color(
-        red: 0.24,
-        green: 0.82,
-        blue: 0.88
-    )
-
-    private let cardColor = Color(
-        red: 0.07,
-        green: 0.17,
-        blue: 0.25
-    )
+    private let accentColor = AVTTheme.accentColor
+    private let cardColor = AVTTheme.cardColor
 
     private var canBook: Bool {
         selectedVehicleID != nil &&
@@ -50,16 +41,8 @@ struct BookingView: View {
 
                 // MARK: - Background
 
-                LinearGradient(
-                    colors: [
-                        Color(red: 0.04, green: 0.12, blue: 0.22),
-                        Color(red: 0.07, green: 0.21, blue: 0.33),
-                        Color(red: 0.03, green: 0.09, blue: 0.17)
-                    ],
-                    startPoint: .topLeading,
-                    endPoint: .bottomTrailing
-                )
-                .ignoresSafeArea()
+                AVTTheme.backgroundGradient
+                    .ignoresSafeArea()
 
                 ScrollView {
                     VStack(alignment: .leading, spacing: 24) {
@@ -438,7 +421,7 @@ struct BookingView: View {
         
         let bookingId = UUID().uuidString
         
-        let booking = ServiceBooking(id: bookingId, slotId: slotId, userId: userId, vehicleId: auto.id, carBrand: auto.carBrand, carModel: auto.model, vehicleYear: auto.year, vin: auto.vin, licensePlate: auto.licensePlate, serviceType: serviceType, comment: comment, status: .pending, createdAt: Date())
+        let booking = ServiceBooking(id: bookingId, slotId: slotId, startTime: slot.startTime, userId: userId, vehicleId: auto.id, carBrand: auto.carBrand, carModel: auto.model, vehicleYear: auto.year, vin: auto.vin, licensePlate: auto.licensePlate, serviceType: serviceType, comment: comment, status: .pending, createdAt: Date())
         
         do {
             try await serviceViewModel.bookSlot(booking)

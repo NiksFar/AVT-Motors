@@ -37,12 +37,6 @@ struct FirebaseServiceRepository: ServiceRepository {
                 }
             }
     }
-    
-    func createSlot(_ slot: ServiceSlot) async throws {
-        let documentRef = database.collection("serviceSlots").document()
-        let data = try Firestore.Encoder().encode(slot)
-        try await documentRef.setData(data)
-    }
 
     func bookSlot(_ booking: ServiceBooking) async throws {
         
@@ -131,7 +125,6 @@ struct FirebaseServiceRepository: ServiceRepository {
         }
     }
     
-    //
     func observeUserBookings(
         userId: String, onChange: @escaping (Result<[ServiceBooking], Error>) -> Void
     ) -> ListenerRegistration {
@@ -161,11 +154,114 @@ struct FirebaseServiceRepository: ServiceRepository {
                 }
             }
     }
-    //
     
-    func deleteSlot(id: String) async throws {
-        let documentRef = database.collection("serviceSlots").document(id)
-        try await documentRef.delete()
+    func cancelBooking(_ booking: ServiceBooking) async throws {
+
+        // MARK: - Authentication
+
+        guard let userId = FirebaseManager.shared.userId,
+              userId == booking.userId else {
+            throw NSError(
+                domain: "BookingError",
+                code: 5,
+                userInfo: [
+                    NSLocalizedDescriptionKey:
+                        "Benutzer ist nicht autorisiert."
+                ]
+            )
+        }
+
+        // MARK: - Document References
+
+        let bookingRef = database
+            .collection("serviceBookings")
+            .document(booking.id)
+
+        let slotRef = database
+            .collection("serviceSlots")
+            .document(booking.slotId)
+
+        // MARK: - Transaction
+
+        _ = try await database.runTransaction { transaction, errorPointer in
+
+            let bookingDocument: DocumentSnapshot
+            let slotDocument: DocumentSnapshot
+
+            do {
+                bookingDocument = try transaction.getDocument(bookingRef)
+                slotDocument = try transaction.getDocument(slotRef)
+            } catch let error as NSError {
+                errorPointer?.pointee = error
+                return nil
+            }
+
+            guard let bookingData = bookingDocument.data(),
+                  let slotData = slotDocument.data() else {
+
+                errorPointer?.pointee = NSError(
+                    domain: "BookingError",
+                    code: 6,
+                    userInfo: [
+                        NSLocalizedDescriptionKey:
+                            "Die Buchung oder der Termin wurde nicht gefunden."
+                    ]
+                )
+                return nil
+            }
+
+            // MARK: - Check Ownership and Status
+
+            let status = bookingData["status"] as? String
+
+            guard bookingData["userId"] as? String == userId,
+                  bookingData["slotId"] as? String == booking.slotId,
+                  status == BookingStatus.pending.rawValue ||
+                  status == BookingStatus.confirmed.rawValue else {
+
+                errorPointer?.pointee = NSError(
+                    domain: "BookingError",
+                    code: 7,
+                    userInfo: [
+                        NSLocalizedDescriptionKey:
+                            "Diese Buchung kann nicht storniert werden."
+                    ]
+                )
+                return nil
+            }
+
+            // MARK: - Check Slot
+
+            guard slotData["isAvailable"] as? Bool == false,
+                  slotData["bookingId"] as? String == booking.id,
+                  let startTime = slotData["startTime"] as? Timestamp,
+                  startTime.dateValue() > Date() else {
+
+                errorPointer?.pointee = NSError(
+                    domain: "BookingError",
+                    code: 8,
+                    userInfo: [
+                        NSLocalizedDescriptionKey:
+                            "Dieser Servicetermin kann nicht mehr storniert werden."
+                    ]
+                )
+                return nil
+            }
+
+            // MARK: - Cancel Booking and Release Slot
+
+            transaction.deleteDocument(bookingRef)
+
+            transaction.updateData(
+                [
+                    "isAvailable": true,
+                    "bookingId": FieldValue.delete()
+                ],
+                forDocument: slotRef
+            )
+
+            return true
+        }
     }
     
 }

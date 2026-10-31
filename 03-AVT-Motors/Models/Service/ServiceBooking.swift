@@ -10,6 +10,7 @@ struct ServiceBooking: Identifiable, Codable {
     
     var id: String
     var slotId: String
+    var startTime: Date?
     var userId: String
 
     var vehicleId: UUID

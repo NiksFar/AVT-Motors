@@ -43,36 +43,20 @@ class ServiceViewModel {
         slotsListener = nil
     }
     
-    func createSlot(startTime: Date) async {
-        let endTime = startTime.addingTimeInterval(
-            TimeInterval(ServiceSlot.durationMins * 60)
-        )
-        let serviceSlot = ServiceSlot(startTime: startTime, endTime: endTime, isAvailable: true, createdAt: Date())
-        
-        do {
-            try await repository.createSlot(serviceSlot)
-        } catch {
-            print("Fehler beim Erstellen des Slots: \(error.localizedDescription)")
-        }
-    }
-    
     func bookSlot(_ booking: ServiceBooking) async throws {
         try await repository.bookSlot(booking)
     }
     
-    func deleteSlot(id: String) async {
-        do {
-            try await repository.deleteSlot(id: id)
-        } catch {
-            print("Fehler beim Löschen des Slots: \(error.localizedDescription)")
-        }
+    func cancelBooking(_ booking: ServiceBooking) async throws {
+        try await repository.cancelBooking(booking)
     }
     
     func observeBookings() {
         bookingsListener?.remove()
+        bookingsListener = nil
+        bookings = []
 
         guard let userId = FirebaseManager.shared.userId else {
-            bookings = []
             return
         }
 
