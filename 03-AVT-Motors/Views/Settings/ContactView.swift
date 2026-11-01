@@ -18,6 +18,7 @@ struct ContactView: View {
             VStack(alignment: .leading, spacing: 20) {
                 contactHeader
                 contactMethodsSection
+                openingHoursSection
             }
             .padding(.horizontal, 20)
             .padding(.top, 24)
@@ -123,6 +124,45 @@ struct ContactView: View {
         .avtCardStyle()
     }
     
+    // MARK: - Opening Hours
+
+    private var openingHoursSection: some View {
+        VStack(alignment: .leading, spacing: 16) {
+
+            Label(
+                "Öffnungszeiten",
+                systemImage: "clock.fill"
+            )
+            .font(.headline)
+            .foregroundStyle(AVTTheme.accentColor)
+
+            HStack {
+                Text("Mo – Fr")
+                Spacer()
+                Text(AVTContact.weekdayHours)
+            }
+
+            Divider()
+                .overlay(.white.opacity(0.12))
+
+            HStack {
+                Text("Sa - So")
+                Spacer()
+                Text(AVTContact.sundayHours)
+                    .foregroundStyle(.red.opacity(0.8))
+            }
+
+            Text("Termine nach Vereinbarung.")
+                .font(.caption)
+                .foregroundStyle(.white.opacity(0.6))
+        }
+        .font(.subheadline)
+        .foregroundStyle(.white)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(16)
+        .avtCardStyle()
+    }
+
     // MARK: - Reusable Contact Row
 
     private func contactRow(

@@ -24,4 +24,9 @@ enum AVTContact {
     static var fullAddress: String {
         "\(street), \(postalCode) \(city), Deutschland"
     }
+    
+    static let weekdayHours = "08:00 – 18:00"
+    static let saturdayHours = "Geschlossen"
+    static let sundayHours = "Geschlossen"
+    
 }
