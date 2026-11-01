@@ -5,70 +5,99 @@
 //  Created by Mykyta on 12.10.26.
 //
 
+
 import SwiftUI
 
 struct SparePartsCellView: View {
-    
+
     let article: any SparePartDisplayable
-    
+
     var body: some View {
-        HStack(spacing: 16) {
-            
-            if let imageURL = URL(string: article.s3image ?? ""),
-               article.s3image != nil {
+        HStack(spacing: 14) {
+
+            // MARK: - Article Image
+
+            articleImage
+
+            // MARK: - Article Information
+
+            VStack(alignment: .leading, spacing: 8) {
+
+                Text(article.articleProductName)
+                    .font(.headline)
+                    .foregroundStyle(.white)
+                    .multilineTextAlignment(.leading)
+
+                Text("Art.-Nr.: \(article.articleNo)")
+                    .font(.subheadline)
+                    .foregroundStyle(.white.opacity(0.7))
+
+                Text(article.supplierName)
+                    .font(.caption.weight(.medium))
+                    .foregroundStyle(AVTTheme.accentColor)
+            }
+
+            Spacer(minLength: 0)
+
+            Image(systemName: "chevron.right")
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(AVTTheme.accentColor)
+        }
+        .padding(14)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .avtCardStyle()
+        .contentShape(
+            RoundedRectangle(cornerRadius: AVTTheme.cardCornerRadius)
+        )
+    }
+
+    // MARK: - Article Image
+
+    private var articleImage: some View {
+        Group {
+            if let imagePath = article.s3image,
+               let imageURL = URL(string: imagePath) {
+
                 AsyncImage(url: imageURL) { phase in
                     switch phase {
+
                     case .success(let image):
                         image
                             .resizable()
                             .scaledToFit()
-                        
+                            .padding(6)
+
                     case .empty:
                         ProgressView()
-                        
+                            .tint(AVTTheme.accentColor)
+
                     case .failure:
-                        Image(systemName: "photo")
-                            .font(.largeTitle)
-                            .foregroundStyle(.secondary)
-                        
+                        imagePlaceholder
+
                     @unknown default:
-                        Image(systemName: "photo")
-                            .font(.largeTitle)
-                            .foregroundStyle(.secondary)
+                        imagePlaceholder
                     }
                 }
-                .frame(width: 90, height: 90)
-                .background(Color(.secondarySystemBackground))
-                .clipShape(RoundedRectangle(cornerRadius: 12))
-                
+
             } else {
-                Image(systemName: "photo")
-                    .font(.largeTitle)
-                    .foregroundStyle(.secondary)
-                    .frame(width: 90, height: 90)
-                    .background(Color(.secondarySystemBackground))
-                    .clipShape(RoundedRectangle(cornerRadius: 12))
+                imagePlaceholder
             }
-            
-            VStack(alignment: .leading, spacing: 6) {
-                Text(article.articleProductName)
-                    .font(.headline)
-                
-                Text("Artikelnummer: \(article.articleNo)")
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-                
-                Text(article.supplierName)
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-            }
-            
-            Spacer(minLength: 0)
-            
         }
-        .padding(12)
-        .background(Color(.secondarySystemGroupedBackground))
-        .clipShape(RoundedRectangle(cornerRadius: 16))
+        .frame(width: 84, height: 84)
+        .background(
+            AVTTheme.accentColor.opacity(0.10),
+            in: RoundedRectangle(cornerRadius: 14)
+        )
+        .clipShape(RoundedRectangle(cornerRadius: 14))
+    }
+
+    // MARK: - Image Placeholder
+
+    private var imagePlaceholder: some View {
+        Image(systemName: "shippingbox")
+            .font(.system(size: 30))
+            .foregroundStyle(AVTTheme.accentColor.opacity(0.7))
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 }
 
@@ -85,4 +114,7 @@ struct SparePartsCellView: View {
             s3image: "https://placehold.co/200x200.png"
         )
     )
+    .padding(20)
+    .avtBackground()
 }
+

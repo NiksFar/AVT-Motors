@@ -8,56 +8,57 @@
 import SwiftUI
 
 struct SparePartsMenuCard: View {
-    
+
     let title: String
     let subtitle: String
     let icon: String
-    let tint: Color
-    
+
     var body: some View {
         HStack(spacing: 16) {
-            
+
             Image(systemName: icon)
-                .font(.system(size: 26, weight: .semibold))
-                .foregroundStyle(tint)
-                .frame(width: 60, height: 60)
-                .background(tint.opacity(0.12))
-                .clipShape(RoundedRectangle(cornerRadius: 16))
-            
+                .font(.system(size: 24, weight: .semibold))
+                .foregroundStyle(AVTTheme.accentColor)
+                .frame(width: 52, height: 52)
+                .background(
+                    AVTTheme.accentColor.opacity(0.12),
+                    in: RoundedRectangle(cornerRadius: 16)
+                )
+
             VStack(alignment: .leading, spacing: 6) {
+
                 Text(title)
                     .font(.headline)
-                    .foregroundStyle(.primary)
-                
+                    .foregroundStyle(.white)
+
                 Text(subtitle)
                     .font(.subheadline)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.white.opacity(0.6))
                     .multilineTextAlignment(.leading)
             }
-            
+
             Spacer(minLength: 0)
-            
+
             Image(systemName: "chevron.right")
                 .font(.footnote.weight(.semibold))
-                .foregroundStyle(.tertiary)
+                .foregroundStyle(AVTTheme.accentColor)
         }
         .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color(.secondarySystemGroupedBackground))
-        .clipShape(RoundedRectangle(cornerRadius: 20))
-        .overlay {
-            RoundedRectangle(cornerRadius: 20)
-                .strokeBorder(Color.primary.opacity(0.05), lineWidth: 1)
-        }
-        .contentShape(RoundedRectangle(cornerRadius: 20))
+        .avtCardStyle()
+        .contentShape(
+            RoundedRectangle(cornerRadius: AVTTheme.cardCornerRadius)
+        )
     }
 }
 
 #Preview {
     SparePartsMenuCard(
-        title: "Favoriten",
-        subtitle: "Deine gespeicherten Ersatzteile auf einen Blick.",
-        icon: "bookmark",
-        tint: .red
+        title: "Ersatzteile suchen",
+        subtitle: "Suche nach Artikelnummer und finde passende Produkte.",
+        icon: "magnifyingglass"
     )
+    .padding()
+    .avtBackground()
 }
+

@@ -19,10 +19,11 @@ struct SparePartsView: View {
                     VStack(alignment: .leading, spacing: 8) {
                         Text("Ersatzteile")
                             .font(.largeTitle.bold())
+                            .foregroundStyle(.white)
                         
                         Text("Finde und verwalte die passenden Ersatzteile für deine Fahrzeuge.")
                             .font(.subheadline)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(.white.opacity(0.6))
                     }
                     
                     // MARK: - Navigation Cards
@@ -34,11 +35,10 @@ struct SparePartsView: View {
                             SparePartsMenuCard(
                                 title: "Ersatzteile suchen",
                                 subtitle: "Suche nach Artikelnummer und finde passende Produkte.",
-                                icon: "magnifyingglass",
-                                tint: Color(red: 0.08, green: 0.25, blue: 0.50)
+                                icon: "magnifyingglass"
                             )
                         }
-                        .foregroundStyle(.primary)
+                        .buttonStyle(.plain)
                         
                         NavigationLink {
                             SearchOEMSparePartsView()
@@ -46,11 +46,10 @@ struct SparePartsView: View {
                             SparePartsMenuCard(
                                 title: "OEM-Nummer suchen",
                                 subtitle: "Finde passende Ersatzteile anhand der Originalteilenummer.",
-                                icon: "barcode.viewfinder",
-                                tint: Color(red: 0.08, green: 0.25, blue: 0.50)
+                                icon: "barcode.viewfinder"
                             )
                         }
-                        .foregroundStyle(.primary)
+                        .buttonStyle(.plain)
                         
                         NavigationLink {
                             FavoriteSparePartsView()
@@ -58,31 +57,29 @@ struct SparePartsView: View {
                             SparePartsMenuCard(
                                 title: "Favoriten",
                                 subtitle: "Deine gespeicherten Ersatzteile auf einen Blick.",
-                                icon: "bookmark",
-                                tint: .red
+                                icon: "bookmark"
                             )
                         }
-                        .foregroundStyle(.primary)
+                        .buttonStyle(.plain)
                     }
                     
                     // MARK: - Footer
                     HStack(spacing: 10) {
-                        Image(systemName: "info.circle")
+                        Image(systemName: "info.circle.fill")
                             .font(.title3)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(.white.opacity(0.6))
                         
                         Text("Speichere wichtige Ersatzteile in deinen Favoriten, um sie später schnell wiederzufinden.")
                             .font(.footnote)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(.white.opacity(0.6))
                     }
                     .padding(16)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(Color(.secondarySystemGroupedBackground))
-                    .clipShape(RoundedRectangle(cornerRadius: 16))
+                    .avtCardStyle()
                 }
                 .padding()
             }
-            .background(Color(.systemGroupedBackground))
+            .avtBackground()
             .navigationBarTitleDisplayMode(.inline)
         }
     }
