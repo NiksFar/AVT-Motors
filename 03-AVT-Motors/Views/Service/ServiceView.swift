@@ -64,17 +64,6 @@ struct ServiceView: View {
 
                         VStack(alignment: .leading, spacing: 12) {
 
-                            HStack(spacing: 10) {
-                                Image(systemName: "wrench.and.screwdriver.fill")
-                                    .font(.title2)
-                                    .foregroundStyle(accentColor)
-
-                                Text("AVT MOTORS")
-                                    .font(.caption.weight(.bold))
-                                    .tracking(2.5)
-                                    .foregroundStyle(accentColor)
-                            }
-
                             Text("Servicetermin buchen")
                                 .font(.system(
                                     size: 30,
@@ -83,7 +72,7 @@ struct ServiceView: View {
                                 ))
                                 .foregroundStyle(.white)
 
-                            Text("Wählen Sie einen passenden Termin für Ihr Fahrzeug.")
+                            Text("Wählen Sie einen passenden Termin.")
                                 .font(.subheadline)
                                 .foregroundStyle(.white.opacity(0.65))
                         }
@@ -138,23 +127,6 @@ struct ServiceView: View {
                                 }
                             }
                         }
-
-                        // MARK: - Info
-
-                        HStack(alignment: .top, spacing: 12) {
-                            Image(systemName: "info.circle")
-                                .foregroundStyle(accentColor)
-
-                            Text("Alle Servicetermine dauern 90 Minuten. Bitte erscheinen Sie pünktlich zu Ihrem Termin.")
-                                .font(.caption)
-                                .foregroundStyle(.white.opacity(0.6))
-                        }
-                        .padding(16)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .background(
-                            .white.opacity(0.05),
-                            in: RoundedRectangle(cornerRadius: 16)
-                        )
                     }
                     .padding(.horizontal, 20)
                     .padding(.top, 24)

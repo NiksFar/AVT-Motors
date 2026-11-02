@@ -112,7 +112,6 @@ struct DashboardView: View {
             }
             .scrollIndicators(.hidden)
             .avtBackground()
-            .navigationTitle("Serviceübersicht")
             .navigationBarTitleDisplayMode(.inline)
             .toolbarColorScheme(.dark, for: .navigationBar)
             .onAppear {
