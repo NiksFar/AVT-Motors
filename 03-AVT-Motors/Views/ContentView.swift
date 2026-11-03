@@ -18,32 +18,41 @@ struct ContentView: View {
         
         TabView(selection: $selection) {
             
-            Tab("Übersicht",systemImage: "chart.bar.xaxis", value: 0) {
-                DashboardView()
-            }
-            
-            Tab("Fahrzeuge",systemImage: "car.fill", value: 1) {
-                MyCarsView()
-            }
-            
-            Tab("Ersatzteile",systemImage: "gearshape.2.fill", value: 2) {
-                SparePartsView()
-            }
-            
-            Tab("Service", systemImage: "wrench.and.screwdriver.fill", value: 3) {
-                if authViewModel.isAuthenticated {
-                    ServiceView()
-                } else {
-                    LoginView(authViewModel: authViewModel)
+            Group {
+                Tab("Übersicht",systemImage: "chart.bar.xaxis", value: 0) {
+                    DashboardView()
+                        .avtTabBarStyle()
+                }
+                
+                Tab("Fahrzeuge",systemImage: "car.fill", value: 1) {
+                    MyCarsView()
+                        .avtTabBarStyle()
+                }
+                
+                Tab("Ersatzteile",systemImage: "gearshape.2.fill", value: 2) {
+                    SparePartsView()
+                        .avtTabBarStyle()
+                }
+                
+                Tab("Service", systemImage: "wrench.and.screwdriver.fill", value: 3) {
+                    Group {
+                        if authViewModel.isAuthenticated {
+                            ServiceView()
+                        } else {
+                            LoginView(authViewModel: authViewModel)
+                        }
+                    }
+                    .avtTabBarStyle()
+                }
+                
+                Tab("Einstellungen",systemImage: "gearshape.fill", value: 4) {
+                    SettingsView(authViewModel: authViewModel)
+                        .avtTabBarStyle()
                 }
             }
-            
-            Tab("Einstellungen",systemImage: "gearshape.fill", value: 4) {
-                SettingsView(authViewModel: authViewModel)
-            }
-            
         }
-        
+        .tint(AVTTheme.accentColor)
+        .preferredColorScheme(.dark)
     }
 }
 
