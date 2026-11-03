@@ -98,7 +98,6 @@ struct MyCarsView: View {
             }
             .scrollIndicators(.hidden)
             .avtBackground()
-            .navigationTitle("Meine Fahrzeuge")
             .navigationBarTitleDisplayMode(.inline)
             .toolbarColorScheme(.dark, for: .navigationBar)
             .toolbar {

@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import SwiftData
 
 struct ServiceBookingDetailView: View {
 
@@ -14,11 +15,18 @@ struct ServiceBookingDetailView: View {
     private let observesBookings: Bool
     
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.modelContext) private var modelContext
+    @Query private var vehicles: [Vehicle]
     @State private var serviceViewModel: ServiceViewModel?
     @State private var showCancelConfirmation = false
     @State private var showCancelError = false
     @State private var cancelErrorMessage = ""
     @State private var isCancelling = false
+    
+    @State private var isSavingInspection = false
+    @State private var showInspectionSuccess = false
+    @State private var inspectionErrorMessage: String?
+    @State private var showInspectionError = false
 
     init(
         booking: ServiceBooking,
@@ -44,6 +52,35 @@ struct ServiceBookingDetailView: View {
                 currentBooking.status == .pending ||
                 currentBooking.status == .confirmed
             )
+    }
+    
+    private var bookedVehicle: Vehicle? {
+        vehicles.first {
+            $0.id == currentBooking.vehicleId
+        }
+    }
+    
+    private var canConfirmInspection: Bool {
+        guard let vehicle = bookedVehicle,
+              vehicle.serviceInterval > 0
+        else {
+            return false
+        }
+
+        let interval = vehicle.serviceInterval
+
+        let scheduledMileage = max(
+            interval,
+            ((vehicle.currentMileage + interval / 2) / interval) * interval
+        )
+
+        let alreadyDocumented = vehicle.serviceRecords.contains {
+            $0.scheduledMileage == scheduledMileage
+        }
+
+        return currentBooking.status == .completed &&
+               currentBooking.serviceType == .inspection &&
+               !alreadyDocumented
     }
 
     var body: some View {
@@ -201,6 +238,39 @@ struct ServiceBookingDetailView: View {
                     }
                     .buttonStyle(.plain)
                     .disabled(isCancelling || !observesBookings)
+                    
+                } else if canConfirmInspection {
+                    
+                    Button {
+                        confirmInspection()
+                    } label: {
+                        HStack(spacing: 10) {
+                            if isSavingInspection {
+                                ProgressView()
+                                    .tint(AVTTheme.backgroundTop)
+                            } else {
+                                Image(systemName: "checkmark.circle")
+                            }
+
+                            Text(
+                                isSavingInspection
+                                    ? "Wartung wird gespeichert..."
+                                    : "Wartung bestätigen"
+                            )
+                        }
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(AVTTheme.backgroundTop)
+                        .frame(maxWidth: .infinity)
+                        .padding(16)
+                        .background(
+                            AVTTheme.accentColor,
+                            in: RoundedRectangle(
+                                cornerRadius: AVTTheme.buttonCornerRadius
+                            )
+                        )
+                    }
+                    .buttonStyle(.plain)
+                    .disabled(isSavingInspection)
                 }
                 
             }
@@ -210,7 +280,6 @@ struct ServiceBookingDetailView: View {
         }
         .scrollIndicators(.hidden)
         .avtBackground()
-        .navigationTitle("Servicetermin")
         .navigationBarTitleDisplayMode(.inline)
         .toolbarColorScheme(.dark, for: .navigationBar)
         .environment(\.locale, Locale(identifier: "de_DE"))
@@ -255,6 +324,28 @@ struct ServiceBookingDetailView: View {
             Text(cancelErrorMessage)
         }
         
+        .alert(
+            "Wartung gespeichert",
+            isPresented: $showInspectionSuccess
+        ) {
+            Button("OK") {
+                dismiss()
+            }
+        } message: {
+            Text(
+                "Die Inspektion wurde erfolgreich in der Servicehistorie gespeichert."
+            )
+        }
+        
+        .alert(
+            "Wartung nicht gespeichert",
+            isPresented: $showInspectionError
+        ) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text(inspectionErrorMessage ?? "Unbekannter Fehler")
+        }
+        
     }
     
     // MARK: - Cancel Appointment
@@ -276,6 +367,63 @@ struct ServiceBookingDetailView: View {
         } catch {
             cancelErrorMessage = error.localizedDescription
             showCancelError = true
+        }
+    }
+    
+    @MainActor
+    private func confirmInspection() {
+        guard !isSavingInspection,
+              canConfirmInspection,
+              let vehicle = bookedVehicle,
+              vehicle.serviceInterval > 0
+        else {
+            return
+        }
+
+        // 1. Actual mileage
+        let actualMileage = vehicle.currentMileage
+
+        // 2. Scheduled mileage
+        let interval = vehicle.serviceInterval
+
+        let scheduledMileage = max(
+            interval,
+            ((actualMileage + interval / 2) / interval) * interval
+        )
+
+        // 3. Prevent duplicate service records
+        let alreadyDocumented = vehicle.serviceRecords.contains {
+            $0.scheduledMileage == scheduledMileage
+        }
+
+        guard !alreadyDocumented else {
+            inspectionErrorMessage = "Diese Wartung wurde bereits dokumentiert."
+            showInspectionError = true
+            return
+        }
+
+        // 4. Create service record
+        let record = ServiceRecord(
+            scheduledMileage: scheduledMileage,
+            actualMileage: actualMileage,
+            serviceLocationType: .officialDealer,
+            dealerName: "AVT Motors Berlin",
+            vehicle: vehicle
+        )
+
+        // 5. Save to SwiftData
+        isSavingInspection = true
+        defer { isSavingInspection = false }
+
+        modelContext.insert(record)
+
+        do {
+            try modelContext.save()
+            showInspectionSuccess = true
+        } catch {
+            modelContext.delete(record)
+            inspectionErrorMessage = error.localizedDescription
+            showInspectionError = true
         }
     }
 
@@ -326,7 +474,7 @@ struct ServiceBookingDetailView: View {
         licensePlate: "B-AV 1234",
         serviceType: .inspection,
         comment: "Bitte auch die Bremsen überprüfen.",
-        status: .pending,
+        status: .completed,
         createdAt: Date()
     )
 
