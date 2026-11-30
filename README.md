@@ -1,133 +1,118 @@
-# AVT Motors 🚗
+# AVT Motors
 
-AVT Motors ist eine iOS-App für die Fahrzeug- und Serviceverwaltung. Nutzerinnen und Nutzer können ihre Fahrzeuge verwalten, Wartungen im Blick behalten, Ersatzteile suchen und Servicetermine buchen.
+An iOS fleet maintenance and service management app built with SwiftUI, SwiftData, Firebase and MVVM.
 
-Das Projekt basiert auf meiner eigenen Idee und meiner praktischen Erfahrung im Automotive-Bereich. Es wurde als eigenständiges Abschlussprojekt im Rahmen meiner Weiterbildung in der iOS-App-Entwicklung umgesetzt.
+## Overview
 
----
+AVT Motors is an independently developed final project from my iOS development training. Based on my own idea and professional experience in the automotive industry, it explores how fleet operators can manage vehicles, track maintenance, find spare parts and book service appointments in one application.
 
-## 💡 Konzept
+The app combines local vehicle management, an external spare parts REST API and a Firebase-based booking workflow. It features a consistent dark interface with reusable SwiftUI components and German-language UI.
 
-Im Mittelpunkt der Anwendung steht das Fahrzeug mit seinen Daten, Wartungen und Serviceterminen. Die App verbindet die lokale Fahrzeugverwaltung mit einer externen Ersatzteilsuche und einer Terminbuchung über Firebase.
+## Screenshots
 
-Die Anwendung ist in fünf Hauptbereiche aufgeteilt:
+### Fleet & Maintenance
 
-- 📊 Übersicht
-- 🚗 Fahrzeuge
-- 🔧 Ersatzteile
-- 🛠 Service
-- ⚙️ Einstellungen
+<p align="center">
+  <img src="Screenshots/01-dashboard.png" width="230" alt="Maintenance dashboard">
+  <img src="Screenshots/02-vehicle-details.png" width="230" alt="Vehicle details">
+  <img src="Screenshots/03-add-vehicle.png" width="230" alt="Add vehicle">
+</p>
 
-Die Benutzeroberfläche verwendet ein einheitliches Dark-Mode-Design mit eigenen Farben und wiederverwendbaren SwiftUI-Komponenten.
+### Spare Parts Search
 
----
+<p align="center">
+  <img src="Screenshots/04-spare-parts.png" width="230" alt="Spare parts overview">
+  <img src="Screenshots/05-article-search.png" width="230" alt="Article number search">
+  <img src="Screenshots/06-oem-search.png" width="230" alt="OEM search results">
+</p>
 
-## 📱 Hauptfunktionen
+### Service Booking
 
-### Übersicht
+<p align="center">
+  <img src="Screenshots/07-service-calendar.png" width="230" alt="Service calendar">
+  <img src="Screenshots/08-booking-form.png" width="230" alt="Booking form">
+  <img src="Screenshots/09-appointment-details.png" width="230" alt="Appointment details">
+</p>
 
-Fahrzeuge und Wartungsbedarf auf einen Blick.
+## Key Features
 
-- Fahrzeugdaten und aktuellen Kilometerstand anzeigen
-- Nächste geplante Wartung und verbleibende Kilometer anzeigen
-- Wartungsstatus durch Farben und eine Fortschrittsanzeige darstellen
-- Bestehende Servicetermine einsehen
+### Fleet Management & Maintenance
 
-### Fahrzeuge
+- Add, edit and delete vehicles with individual maintenance intervals.
+- Manage vehicle information, mileage, VIN, registration number and photos.
+- Track upcoming maintenance through color-coded statuses and progress indicators.
+- View upcoming service appointments and appointment history.
+- Document completed maintenance with date, workshop and actual mileage.
 
-Verwaltung der eigenen Fahrzeuge und ihrer Servicehistorie.
+### Spare Parts
 
-- Fahrzeuge hinzufügen, bearbeiten und löschen
-- Marke, Modell, Baujahr, VIN und Kennzeichen erfassen
-- Kilometerstand und individuelles Wartungsintervall festlegen
-- Fahrzeugfoto aus der Fotomediathek auswählen
-- Fahrzeugdetails und Servicehistorie anzeigen
-- Durchgeführte Wartungen mit Datum, Werkstatt und Kilometerstand dokumentieren
+- Search an external REST API by article number or OEM number.
+- Display product information, manufacturers and available images.
+- Save and remove spare parts favorites locally.
 
-Die Servicehistorie unterscheidet zwischen dem geplanten Wartungskilometerstand und dem tatsächlichen Kilometerstand bei der Durchführung. Dokumentierte Wartungen werden bei der Berechnung der nächsten planmäßigen Wartung berücksichtigt.
+### Service Booking
 
-### Ersatzteile
+- Register, sign in and sign out using Firebase Authentication.
+- Load available appointment slots from Cloud Firestore.
+- Select a vehicle, service type and appointment, with an optional comment.
+- Track booking status updates through Firestore listeners.
+- Cancel eligible future appointments.
+- Confirm completed inspections and record them in the local maintenance history.
 
-Ersatzteilsuche über eine externe API.
+### Profile & Contact
 
-- Ersatzteile anhand einer Artikelnummer suchen
-- Separate OEM-Suche über Originalteilenummern verwenden
-- Suchergebnisse mit Produktname, Hersteller und Artikelnummer anzeigen
-- Produktdetails und verfügbare Produktbilder ansehen
-- Ersatzteile als Favoriten speichern und wieder entfernen
+- View account email and manage a locally stored display name.
+- Access service center contact information and opening hours.
+- Open phone, email and Apple Maps for route planning.
 
-### Service
+## Business Logic
 
-Buchung und Verwaltung von Serviceterminen.
+### Mileage-Based Maintenance
 
-- Benutzerkonto erstellen, anmelden und abmelden
-- Verfügbare Termine aus Cloud Firestore laden
-- Fahrzeug, Serviceart und Termin auswählen
-- Optional einen Kommentar zur Buchung hinzufügen
-- Eigene Buchungen und ihren Status einsehen
-- Statusänderungen automatisch aktualisieren
-- Zukünftige, noch nicht abgeschlossene Buchungen stornieren
-- Abgeschlossene Inspektionen bestätigen und in der lokalen Servicehistorie speichern
+Maintenance is based on each vehicle's configured service interval and documented maintenance history. The app distinguishes between scheduled maintenance mileage and the actual mileage at which maintenance was performed. This allows scheduled milestones to remain independent of delays in completing maintenance.
 
-Die Buchungsstatus sind **pending**, **confirmed** und **completed**. Die werkstattseitige Bestätigung und der Abschluss eines Termins erfolgen im Projekt über die Firebase Console.
+The dashboard displays the next scheduled maintenance, remaining mileage and a visual maintenance status.
 
-### Einstellungen & Kontakt
+### Appointment Lifecycle
 
-Benutzerinformationen und Kontakt zum Servicecenter.
+Bookings use three statuses: `pending`, `confirmed` and `completed`.
 
-- E-Mail-Adresse des angemeldeten Kontos anzeigen
-- Anzeigenamen lokal speichern
-- Vom Benutzerkonto abmelden
-- Telefonnummer, E-Mail-Adresse, Adresse und Öffnungszeiten anzeigen
-- Telefon- und E-Mail-App öffnen
-- Route zum Servicecenter mit Apple Maps planen
+Firestore listeners update booking statuses, while booking and cancellation operations use Firestore transactions. Workshop-side confirmation and completion are handled manually through the Firebase Console in this prototype. Completed inspections can be recorded in the local maintenance history.
 
----
+## Architecture
 
-## 🏗️ Architektur
+The project follows **MVVM (Model–View–ViewModel)**, with repositories and services encapsulating access to external data sources.
 
-Die Anwendung basiert auf **MVVM (Model–View–ViewModel)**. Repositories und Services kapseln den Zugriff auf Firebase und die externe Ersatzteil-API.
-
-| Bereich | Aufgabe |
+| Layer | Responsibility |
 | --- | --- |
-| Models | Datenmodelle für Fahrzeuge, Wartungen, Ersatzteile und Termine |
-| Views | Benutzeroberfläche mit SwiftUI |
-| ViewModels | Verwaltung des UI-Zustands und der Anwendungslogik |
-| Repositories / Services | Datenzugriff und Kommunikation mit externen Diensten |
-| AVTTheme | Gemeinsame Farben und UI-Stile |
+| Models | Vehicles, maintenance records, spare parts and appointments |
+| Views | SwiftUI screens and reusable components |
+| ViewModels | UI state and application logic |
+| Repositories / Services | Firebase and external API communication |
+| AVTTheme | Shared colors and UI styles |
 
----
+## Technology Stack
 
-## 💾 Daten & Technologien
+| Technology | Purpose |
+| --- | --- |
+| Swift & SwiftUI | Application development and UI |
+| SwiftData | Local persistence and model relationships |
+| Firebase Authentication | Account registration and authentication |
+| Cloud Firestore | Appointment slots, bookings and status updates |
+| REST API, URLSession, async/await | Asynchronous spare parts requests |
+| PhotosPicker & AsyncImage | Vehicle photos and product images |
+| MapKit / Apple Maps | Location and route planning |
+| SF Symbols | Interface icons |
+| Xcode | Development environment |
 
-### Technologien
+## Data Management
 
-- **Swift & SwiftUI** – Entwicklung der App und Benutzeroberfläche
-- **SwiftData** – lokale Speicherung und Modellbeziehungen
-- **Firebase Authentication** – Registrierung und Anmeldung
-- **Cloud Firestore** – verfügbare Termine, Buchungen und Statusänderungen
-- **URLSession & async/await** – asynchrone API-Anfragen
-- **PhotosPicker & AsyncImage** – Fahrzeugfotos und Produktbilder
-- **MapKit / Apple Maps** – Adresse und Routenplanung
-- **SF Symbols** – Icons
-- **Xcode** – Entwicklungsumgebung
+- **Local:** SwiftData stores vehicles, maintenance history and spare parts favorites on the device.
+- **Cloud:** Firebase Authentication manages user authentication. Cloud Firestore stores appointment availability and bookings.
+- **External:** A REST API provides article number and OEM search results.
 
-### Daten
+## Project Status
 
-**SwiftData** speichert Fahrzeuge, Servicehistorie und Ersatzteil-Favoriten lokal auf dem Gerät.
+Completed as an individual iOS development final project and functional proof of concept. It is not a production-ready fleet management system.
 
-**Firebase Authentication** verwaltet die Benutzeranmeldung. **Cloud Firestore** speichert verfügbare Servicetermine und Buchungen. Änderungen werden über Listener geladen; Buchung und Stornierung werden mit Transaktionen verarbeitet.
-
-Die **externe REST-API** liefert die Ergebnisse der Artikelnummern- und OEM-Suche.
-
----
-
-## 🔄 Beispiel für einen Benutzerablauf
-
-1. Ein Fahrzeug mit Kilometerstand und Wartungsintervall hinzufügen.
-2. Den Wartungsstatus in der Übersicht prüfen.
-3. Anmelden und einen verfügbaren Servicetermin auswählen.
-4. Fahrzeug und Serviceart festlegen und den Termin buchen.
-5. Den Buchungsstatus im Servicebereich verfolgen.
-6. Nach Abschluss einer Inspektion die Wartung bestätigen.
-7. Den gespeicherten Eintrag in der Servicehistorie ansehen.
+Potential extensions include a dedicated workshop administration interface and centralized fleet data management.
